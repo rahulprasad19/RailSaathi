@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>RailSaathi – Voice-First, Senior-Friendly Train Booking Assistant</title>
+  <meta name="description" content="RailSaathi is a simple, accessible, voice-first train-booking assistant designed for seniors aged 60+. Technology that understands you." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link" data-i18n="skipToContent">Skip to main content</a>
+
+  <!-- Top Accessible Header -->
+  <header class="app-header" role="banner">
+    <div class="header-inner">
+      <button type="button" class="brand" id="brandHomeBtn" aria-label="RailSaathi Home">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="48" height="48" rx="14" fill="#0F766E" />
+            <rect x="11" y="10" width="26" height="22" rx="6" fill="#FAF6F0" />
+            <rect x="15" y="14" width="18" height="9" rx="3" fill="#0F766E" opacity="0.2" />
+            <path d="M15 18.5C15 16.567 16.567 15 18.5 15H29.5C31.433 15 33 16.567 33 18.5V22H15V18.5Z" fill="#102A43" />
+            <circle cx="18" cy="27.5" r="2.2" fill="#E07A22" />
+            <circle cx="30" cy="27.5" r="2.2" fill="#E07A22" />
+            <path d="M15 34L11.5 39M33 34L36.5 39M17 36.5H31" stroke="#FAF6F0" stroke-width="2.5" stroke-linecap="round" />
+            <circle cx="36.5" cy="11.5" r="4" fill="#F59E0B" />
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name" data-i18n="appName">RailSaathi</span>
+          <span class="brand-tagline" data-i18n="tagline">Technology that understands you.</span>
+        </span>
+      </button>
+
+      <div class="header-controls" role="group" aria-label="Accessibility and language controls">
+        <div class="lang-switch" role="group" aria-label="Language selection">
+          <button type="button" class="ctrl-btn lang-btn is-active" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" class="ctrl-btn lang-btn" data-lang="hi" aria-pressed="false">हिन्दी</button>
+          <!-- Assamese (as) can be enabled by uncommenting below after adding translations in script.js -->
+          <!-- <button type="button" class="ctrl-btn lang-btn" data-lang="as" aria-pressed="false">অসমীয়া</button> -->
+        </div>
+
+        <button type="button" class="ctrl-btn text-size-btn" id="textSizeToggle" aria-pressed="false">
+          <span class="ctrl-icon" aria-hidden="true">A+</span>
+          <span class="ctrl-label" data-i18n="largeText">Large Text</span>
+        </button>
+
+        <button type="button" class="ctrl-btn help-btn-header" id="headerHelpBtn">
+          <span class="ctrl-icon" aria-hidden="true">?</span>
+          <span class="ctrl-label" data-i18n="needHelpShort">I Need Help</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Calm 3-Step Progress Indicator -->
+    <nav class="step-nav" aria-label="Booking progress">
+      <ol class="step-list">
+        <li class="step-item is-current" data-step-indicator="1" aria-current="step">
+          <span class="step-num">1</span>
+          <span class="step-label" data-i18n="step1Label">Search</span>
+        </li>
+        <li class="step-connector" aria-hidden="true"></li>
+        <li class="step-item" data-step-indicator="2">
+          <span class="step-num">2</span>
+          <span class="step-label" data-i18n="step2Label">Choose Train</span>
+        </li>
+        <li class="step-connector" aria-hidden="true"></li>
+        <li class="step-item" data-step-indicator="3">
+          <span class="step-num">3</span>
+          <span class="step-label" data-i18n="step3Label">Confirm Ticket</span>
+        </li>
+      </ol>
+    </nav>
+  </header>
+
+  <!-- Prototype Notice Ribbon -->
+  <div class="prototype-banner" role="note">
+    <span class="banner-dot" aria-hidden="true"></span>
+    <span data-i18n="prototypeBanner">Demo Prototype: Sample train data only. No real tickets are booked or charged.</span>
+  </div>
+
+  <!-- Live Status / Toast Feedback Region -->
+  <div id="liveToast" class="toast" role="status" aria-live="polite" aria-atomic="true" hidden></div>
+
+  <main id="main-content" class="app-main">
+
+    <!-- =====================================================
+         SCREEN 1: WELCOME AND DESTINATION SEARCH
+         ===================================================== -->
+    <section id="screen-1" class="screen is-active" aria-labelledby="screen1Heading">
+      <div class="welcome-card">
+        <div class="welcome-top">
+          <div class="welcome-copy">
+            <h1 id="screen1Heading" class="screen-title" data-i18n="greeting">
+              Namaste! Where would you like to travel today?
+            </h1>
+            <p class="screen-subtitle" data-i18n="greetingSub">
+              Tell us where you are starting from and where you want to go. You can type or simply speak.
+            </p>
+            <button type="button" class="link-audio-btn" id="readWelcomeBtn">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <span data-i18n="listenGreeting">Hear This Page</span>
+            </button>
+          </div>
+
+          <!-- Warm Friendly Train Illustration (Inline SVG) -->
+          <div class="welcome-illustration" aria-hidden="true">
+            <svg viewBox="0 0 260 150" width="240" height="138" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="8" y="8" width="244" height="134" rx="22" fill="#E6F4F1" />
+              <circle cx="206" cy="40" r="20" fill="#FDE6C4" />
+              <circle cx="206" cy="40" r="12" fill="#F59E0B" opacity="0.7" />
+              <path d="M22 104C58 78 96 76 132 104C164 82 204 80 238 104V128C238 135.732 231.732 142 224 142H36C28.268 142 22 135.732 22 128V104Z" fill="#CCE8E2" />
+              <rect x="28" y="116" width="204" height="6" rx="3" fill="#102A43" opacity="0.18" />
+              <!-- Cozy train body -->
+              <rect x="46" y="62" width="150" height="50" rx="14" fill="#0F766E" />
+              <path d="M174 62H192C206 62 214 74 214 90V98C214 105.732 207.732 112 200 112H174V62Z" fill="#102A43" />
+              <rect x="46" y="96" width="168" height="6" fill="#E07A22" />
+              <!-- Windows -->
+              <rect x="60" y="72" width="26" height="18" rx="5" fill="#FAF6F0" />
+              <rect x="94" y="72" width="26" height="18" rx="5" fill="#FAF6F0" />
+              <rect x="128" y="72" width="26" height="18" rx="5" fill="#FAF6F0" />
+              <path d="M180 72H193C200 72 204 78 205 84V90H180V72Z" fill="#FDE6C4" />
+              <!-- Headlight -->
+              <circle cx="209" cy="103" r="4" fill="#FDE047" />
+              <!-- Wheels -->
+              <circle cx="76" cy="113" r="9" fill="#102A43" />
+              <circle cx="76" cy="113" r="4" fill="#FAF6F0" />
+              <circle cx="132" cy="113" r="9" fill="#102A43" />
+              <circle cx="132" cy="113" r="4" fill="#FAF6F0" />
+              <circle cx="188" cy="113" r="9" fill="#102A43" />
+              <circle cx="188" cy="113" r="4" fill="#FAF6F0" />
+              <!-- Soft puffs -->
+              <circle cx="62" cy="48" r="7" fill="#FFFFFF" opacity="0.8" />
+              <circle cx="78" cy="40" r="10" fill="#FFFFFF" opacity="0.85" />
+              <circle cx="96" cy="34" r="6" fill="#FFFFFF" opacity="0.7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Gentle Feedback Box (Never harsh red errors) -->
+        <div id="searchNotice" class="gentle-notice" role="alert" hidden></div>
+
+        <!-- Voice-First Assistant Panel -->
+        <div class="voice-panel">
+          <button type="button" class="voice-big-btn" id="voiceJourneyBtn" aria-label="Speak your journey">
+            <span class="mic-circle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+                <line x1="12" y1="18" x2="12" y2="22"></line>
+                <line x1="8" y1="22" x2="16" y2="22"></line>
+              </svg>
+            </span>
+            <span class="voice-btn-text">
+              <strong data-i18n="speakJourneyBtn">Speak Your Journey</strong>
+              <small data-i18n="speakJourneyHint">Tap and say: “From Guwahati to New Delhi”</small>
+            </span>
+          </button>
+          <p id="voiceStatusText" class="voice-status" aria-live="polite"></p>
+        </div>
+
+        <!-- Search Form -->
+        <form id="searchForm" class="search-form" novalidate>
+          <div class="station-grid">
+            <!-- FROM Station -->
+            <div class="field-group">
+              <label for="fromStation" class="field-label" data-i18n="fromLabel">From (Starting Station)</label>
+              <div class="input-with-mic">
+                <div class="combobox-wrap">
+                  <input
+                    type="text"
+                    id="fromStation"
+                    class="big-input has-arrow"
+                    autocomplete="off"
+                    placeholder="e.g., Guwahati"
+                    data-i18n-placeholder="fromPlaceholder"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="fromStationList"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="dropdown-arrow-btn"
+                    id="fromArrowBtn"
+                    aria-label="Show all starting cities"
+                    aria-expanded="false"
+                    aria-controls="fromStationList"
+                    title="Show all cities"
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <ul id="fromStationList" class="city-dropdown" role="listbox" aria-label="Starting cities" hidden></ul>
+                </div>
+                <button
+                  type="button"
+                  class="inline-mic-btn"
+                  id="micFromBtn"
+                  aria-label="Speak starting station"
+                  data-i18n-aria="micFromAria"
+                  title="Speak starting station"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                    <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- SWAP Button -->
+            <div class="swap-wrapper">
+              <button type="button" class="swap-btn" id="swapStationsBtn" aria-label="Swap starting and destination stations">
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="17 1 21 5 17 9"></polyline>
+                  <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                  <polyline points="7 23 3 19 7 15"></polyline>
+                  <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+                </svg>
+                <span data-i18n="swapStations">Swap</span>
+              </button>
+            </div>
+
+            <!-- TO Station -->
+            <div class="field-group">
+              <label for="toStation" class="field-label" data-i18n="toLabel">To (Destination Station)</label>
+              <div class="input-with-mic">
+                <div class="combobox-wrap">
+                  <input
+                    type="text"
+                    id="toStation"
+                    class="big-input has-arrow"
+                    autocomplete="off"
+                    placeholder="e.g., New Delhi"
+                    data-i18n-placeholder="toPlaceholder"
+                    aria-autocomplete="list"
+                    aria-expanded="false"
+                    aria-controls="toStationList"
+                    required
+                  />
+                  <button
+                    type="button"
+                    class="dropdown-arrow-btn"
+                    id="toArrowBtn"
+                    aria-label="Show all destination cities"
+                    aria-expanded="false"
+                    aria-controls="toStationList"
+                    title="Show all cities"
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <ul id="toStationList" class="city-dropdown" role="listbox" aria-label="Destination cities" hidden></ul>
+                </div>
+                <button
+                  type="button"
+                  class="inline-mic-btn"
+                  id="micToBtn"
+                  aria-label="Speak destination station"
+                  data-i18n-aria="micToAria"
+                  title="Speak destination station"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                    <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Popular Quick-Tap Station Chips -->
+          <div class="quick-chips-row">
+            <span class="chips-label" data-i18n="popularStations">Popular routes:</span>
+            <div class="chips-wrap" id="popularRouteChips">
+              <button type="button" class="route-chip" data-from="Guwahati" data-to="New Delhi">Guwahati → New Delhi</button>
+              <button type="button" class="route-chip" data-from="Kolkata" data-to="New Delhi">Kolkata → New Delhi</button>
+              <button type="button" class="route-chip" data-from="Mumbai" data-to="Jaipur">Mumbai → Jaipur</button>
+              <button type="button" class="route-chip" data-from="Bengaluru" data-to="Chennai">Bengaluru → Chennai</button>
+            </div>
+          </div>
+
+          <!-- Travel Date Selector -->
+          <div class="date-section">
+            <div class="field-group date-field-group">
+              <label for="travelDate" class="field-label" data-i18n="dateLabel">When do you want to travel?</label>
+              <input type="date" id="travelDate" class="big-input big-date-input" required />
+            </div>
+
+            <div class="quick-date-btns" role="group" aria-label="Quick date options">
+              <button type="button" class="date-pill" data-date-offset="0" data-i18n="today">Today</button>
+              <button type="button" class="date-pill is-selected" data-date-offset="1" data-i18n="tomorrow">Tomorrow</button>
+              <button type="button" class="date-pill" data-date-offset="2" data-i18n="dayAfter">Day After</button>
+            </div>
+          </div>
+
+          <!-- Primary CTA & Help -->
+          <div class="form-actions">
+            <button type="submit" class="primary-btn find-train-btn" id="findTrainBtn">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+              </svg>
+              <span data-i18n="findMyTrain">Find My Train</span>
+            </button>
+
+            <button type="button" class="secondary-help-btn" id="screen1HelpBtn">
+              <span aria-hidden="true">💡</span>
+              <span data-i18n="needHelpBtn">Need Help?</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Saved Last Booking Shortcut (shown only if localStorage has one) -->
+        <div id="savedBookingBanner" class="saved-booking-banner" hidden>
+          <span data-i18n="savedTicketFound">You have a saved demo ticket from earlier.</span>
+          <button type="button" class="text-link-btn" id="viewSavedTicketBtn" data-i18n="viewSavedTicket">View My Ticket</button>
+        </div>
+      </div>
+
+      <datalist id="stationSuggestions"></datalist>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 2: TRAIN SELECTION (MAXIMUM 3 TRAINS)
+         ===================================================== -->
+    <section id="screen-2" class="screen" aria-labelledby="screen2Heading" hidden>
+      <div class="screen-top-bar">
+        <button type="button" class="back-btn" id="backToSearchBtn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          <span data-i18n="backToSearch">Back to Search</span>
+        </button>
+
+        <button type="button" class="audio-outline-btn" id="hearAllTrainsBtn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span data-i18n="hearAllTrains">Hear All 3 Trains</span>
+        </button>
+      </div>
+
+      <div class="route-summary-banner">
+        <h1 id="screen2Heading" class="screen-title" data-i18n="chooseTrainTitle">Choose a comfortable train</h1>
+        <p id="routeSummaryText" class="route-summary-text"></p>
+        <p class="sample-note" data-i18n="sampleTrainNote">Showing 3 simple sample options (not live railway availability).</p>
+      </div>
+
+      <!-- Max 3 Train Cards Rendered Here -->
+      <div id="trainList" class="train-list" aria-live="polite"></div>
+
+      <div class="bottom-help-strip">
+        <p data-i18n="confusedPrompt">Not sure which train to pick?</p>
+        <button type="button" class="secondary-help-btn" id="screen2HelpBtn">
+          <span aria-hidden="true">💡</span>
+          <span data-i18n="needHelpBtn">I Need Help</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         SCREEN 3: BOOKING CONFIRMATION & DEMO TICKET
+         ===================================================== -->
+    <section id="screen-3" class="screen" aria-labelledby="screen3Heading" hidden>
+      <!-- Pre-confirmation Form View -->
+      <div id="bookingFormView">
+        <div class="screen-top-bar">
+          <button type="button" class="back-btn" id="backToTrainsBtn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="19" y1="12" x2="5" y2="12"></line>
+              <polyline points="12 19 5 12 12 5"></polyline>
+            </svg>
+            <span data-i18n="backToTrains">Back to Trains</span>
+          </button>
+
+          <button type="button" class="audio-outline-btn" id="hearBookingSummaryBtn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span data-i18n="hearSummaryBtn">Read Details Aloud</span>
+          </button>
+        </div>
+
+        <h1 id="screen3Heading" class="screen-title" data-i18n="confirmTitle">Almost done! Check your details</h1>
+        <p class="screen-subtitle" data-i18n="confirmSub">Enter your name below. We will read your booking details aloud before confirming.</p>
+
+        <div id="confirmNotice" class="gentle-notice" role="alert" hidden></div>
+
+        <div class="confirm-grid">
+          <!-- Left: Passenger Details Form -->
+          <div class="card passenger-card">
+            <h2 class="card-heading" data-i18n="passengerDetails">Passenger Details</h2>
+
+            <div class="field-group">
+              <label for="passengerName" class="field-label" data-i18n="passengerNameLabel">Passenger Full Name</label>
+              <div class="input-with-mic">
+                <input
+                  type="text"
+                  id="passengerName"
+                  class="big-input"
+                  placeholder="Enter your full name"
+                  data-i18n-placeholder="passengerNamePlaceholder"
+                  autocomplete="name"
+                />
+                <button
+                  type="button"
+                  class="inline-mic-btn"
+                  id="micNameBtn"
+                  aria-label="Speak your name"
+                  data-i18n-aria="micNameAria"
+                >
+                  <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                    <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+                    <line x1="12" y1="18" x2="12" y2="22"></line>
+                  </svg>
+                </button>
+              </div>
+              <p class="field-hint" data-i18n="passengerNameHint">Example: Rajesh Sharma or Sunita Devi</p>
+            </div>
+
+            <div class="field-group">
+              <span class="field-label" data-i18n="travellersLabel">Number of Travellers</span>
+              <div class="stepper" role="group" aria-label="Number of travellers">
+                <button type="button" class="stepper-btn" id="decTravellers" aria-label="Decrease travellers">−</button>
+                <span class="stepper-value" id="travellerCount" aria-live="polite">1</span>
+                <button type="button" class="stepper-btn" id="incTravellers" aria-label="Increase travellers">+</button>
+              </div>
+            </div>
+
+            <div class="prototype-inline-note">
+              <strong data-i18n="prototypeInlineTitle">Prototype Notice:</strong>
+              <span data-i18n="prototypeInlineBody">This creates a practice ticket only. No money is charged and no real railway seat is reserved.</span>
+            </div>
+          </div>
+
+          <!-- Right: Clear Booking Summary -->
+          <div class="card summary-card" aria-labelledby="summaryHeading">
+            <h2 id="summaryHeading" class="card-heading" data-i18n="bookingSummary">Booking Summary</h2>
+            <div id="bookingSummaryContent" class="summary-details"></div>
+
+            <button type="button" class="primary-btn confirm-btn" id="confirmTicketBtn">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+              <span data-i18n="confirmMyTicket">Confirm My Ticket</span>
+            </button>
+
+            <button type="button" class="secondary-help-btn full-width" id="screen3HelpBtn">
+              <span aria-hidden="true">💡</span>
+              <span data-i18n="needHelpBtn">I Need Help</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Post-Confirmation Demo Ticket View (Inside Screen 3) -->
+      <div id="ticketSuccessView" hidden>
+        <div class="success-banner" role="status" aria-live="polite">
+          <div class="success-icon" aria-hidden="true">
+            <svg viewBox="0 0 48 48" width="52" height="52" fill="none">
+              <circle cx="24" cy="24" r="22" fill="#0F766E" />
+              <path d="M14 25L21 32L34 18" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <h1 class="success-title" data-i18n="successHeadline">Wonderful! Your journey details are ready.</h1>
+          <p class="success-subtitle" data-i18n="successSub">Your sample ticket is saved on this device. You can listen to it or print it anytime.</p>
+        </div>
+
+        <article class="ticket-card" id="printableTicket" aria-label="Demo train ticket">
+          <div class="ticket-header">
+            <div>
+              <span class="ticket-badge" data-i18n="demoTicketBadge">DEMO PROTOTYPE TICKET</span>
+              <h2 class="ticket-brand">RailSaathi</h2>
+            </div>
+            <div class="ticket-id-box">
+              <span class="ticket-id-label" data-i18n="bookingIdLabel">Demo Booking ID</span>
+              <strong class="ticket-id-value" id="ticketBookingId">RS-2026-00000</strong>
+            </div>
+          </div>
+
+          <div class="ticket-divider" aria-hidden="true"></div>
+
+          <div class="ticket-body" id="ticketBodyContent"></div>
+
+          <div class="ticket-disclaimer">
+            <strong data-i18n="disclaimerTitle">Important:</strong>
+            <span data-i18n="disclaimerBody">This is a prototype demonstration ticket only and NOT a real Indian Railways reservation.</span>
+          </div>
+        </article>
+
+        <div class="ticket-actions">
+          <button type="button" class="audio-outline-btn large" id="hearTicketBtn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+            <span data-i18n="hearTicketBtn">Hear Ticket Details</span>
+          </button>
+
+          <button type="button" class="secondary-action-btn" id="printTicketBtn">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            <span data-i18n="printTicketBtn">Print / Save Ticket</span>
+          </button>
+
+          <button type="button" class="primary-btn" id="newJourneyBtn">
+            <span data-i18n="planAnotherBtn">Plan Another Journey</span>
+          </button>
+        </div>
+
+        <!-- Your Journey Buddy (AI Preparation Guide after Demo Booking) -->
+        <section id="journeyBuddySection" class="journey-buddy-card" aria-labelledby="journeyBuddyTitle">
+          <div class="buddy-header">
+            <div>
+              <span class="buddy-badge" data-i18n="buddyBadge">AI PREPARATION GUIDE</span>
+              <h2 id="journeyBuddyTitle" class="buddy-title" data-i18n="buddyTitle">Your Journey Buddy</h2>
+              <p class="buddy-subtitle" data-i18n="buddySub">Simple tips to help you prepare calmly before leaving home.</p>
+            </div>
+            <div class="buddy-header-actions">
+              <button type="button" class="audio-outline-btn" id="hearJourneyBuddyBtn">
+                <span aria-hidden="true">🔊</span>
+                <span data-i18n="buddyHearBtn">Hear Guide</span>
+              </button>
+              <button type="button" class="secondary-action-btn small" id="stopBuddySpeechBtn" hidden data-i18n="stopSpeechBtn">Stop</button>
+            </div>
+          </div>
+
+          <div id="journeyBuddyContent" class="buddy-content" aria-live="polite">
+            <p class="buddy-loading" data-i18n="buddyLoading">Preparing your personal travel guide…</p>
+          </div>
+
+          <p class="buddy-note" data-i18n="buddyDisclaimer">
+            Note: This guide offers general preparation tips only. It does not provide live train tracking, platform numbers, or real-time railway alerts.
+          </p>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p data-i18n="footerText">RailSaathi · Built for accessibility and confidence · TBJ Mission 2028 Round 1 Prototype</p>
+  </footer>
+
+  <!-- Read-Aloud Pre-Confirmation Check Modal (Inside Screen 3 Flow) -->
+  <div id="confirmCheckModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirmCheckTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-icon-circle teal" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </div>
+      <h2 id="confirmCheckTitle" class="modal-title" data-i18n="finalCheckTitle">Please check your details</h2>
+      <p class="modal-subtitle" data-i18n="finalCheckSub">We are reading your booking aloud so you can be completely sure.</p>
+      <div id="finalCheckDetails" class="modal-summary-box"></div>
+      <div class="modal-actions">
+        <button type="button" class="primary-btn" id="finalConfirmYesBtn" data-i18n="finalConfirmYes">Yes, Confirm My Ticket</button>
+        <button type="button" class="secondary-action-btn" id="finalConfirmCancelBtn" data-i18n="finalConfirmCancel">Wait, Let Me Change</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- No Fear Mode: Friendly Help Modal -->
+  <div id="helpModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpModalTitle" hidden>
+    <div class="modal-card help-modal-card">
+      <div class="modal-icon-circle orange" aria-hidden="true">
+        <span style="font-size: 1.8rem;">🤗</span>
+      </div>
+      <h2 id="helpModalTitle" class="modal-title" data-i18n="helpModalTitle">No worries, I am here to help!</h2>
+      <p class="help-reassurance" data-i18n="helpReassurance">Take your time. You cannot break anything here, and no real money is ever charged.</p>
+      <div id="helpModalBody" class="help-steps-list"></div>
+      <div class="modal-actions">
+        <button type="button" class="audio-outline-btn large" id="readHelpAloudBtn">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <span data-i18n="readHelpBtn">Read Help Aloud</span>
+        </button>
+        <button type="button" class="primary-btn" id="closeHelpModalBtn" data-i18n="okayUnderstandBtn">Okay, I Understand</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating RailSaathi AI Companion Button -->
+  <button
+    type="button"
+    id="aiFabBtn"
+    class="ai-fab"
+    aria-label="Open RailSaathi AI travel companion"
+    aria-expanded="false"
+    aria-controls="aiChatPanel"
+  >
+    <span class="ai-fab-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        <path d="M9.5 10.5h.01M14.5 10.5h.01"></path>
+        <path d="M9 13.5c.8.8 1.9 1.2 3 1.2s2.2-.4 3-1.2"></path>
+      </svg>
+    </span>
+    <span class="ai-fab-label" data-i18n="aiFabLabel">Ask RailSaathi AI</span>
+  </button>
+
+  <!-- RailSaathi AI Chat Panel -->
+  <aside
+    id="aiChatPanel"
+    class="ai-panel"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="aiPanelTitle"
+    hidden
+  >
+    <div class="ai-panel-header">
+      <div class="ai-panel-brand">
+        <span class="ai-avatar" aria-hidden="true">🤖</span>
+        <div>
+          <h2 id="aiPanelTitle" class="ai-panel-title" data-i18n="aiTitle">RailSaathi AI</h2>
+          <p class="ai-panel-subtitle" data-i18n="aiSubtitle">Your Personal Travel Companion</p>
+        </div>
+      </div>
+
+      <div class="ai-header-actions">
+        <button type="button" class="ai-icon-btn" id="aiStopSpeechBtn" title="Stop speaking" aria-label="Stop speaking" hidden>🔇</button>
+        <button type="button" class="ai-icon-btn" id="aiClearBtn" title="Clear conversation" aria-label="Clear conversation">🗑️</button>
+        <button type="button" class="ai-icon-btn" id="aiCloseBtn" title="Close chat" aria-label="Close chat">✕</button>
+      </div>
+    </div>
+
+    <div class="ai-toolbar">
+      <label for="aiLangSelect" class="ai-lang-label" data-i18n="aiLangLabel">Voice / Reply:</label>
+      <select id="aiLangSelect" class="ai-lang-select" aria-label="AI language selection">
+        <option value="en">English</option>
+        <option value="hi">हिन्दी (Hindi)</option>
+        <option value="as">অসমীয়া (Assamese)</option>
+      </select>
+      <span id="aiStatusBadge" class="ai-status-badge" data-i18n="aiStatusChecking">Ready</span>
+    </div>
+
+    <div id="aiMessages" class="ai-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+
+    <div class="ai-suggestions" aria-label="Suggested questions">
+      <button type="button" class="ai-chip" data-ai-prompt="How do I book a ticket?" data-i18n="aiChip1">How do I book a ticket?</button>
+      <button type="button" class="ai-chip" data-ai-prompt="Find a train for me." data-i18n="aiChip2">Find a train for me.</button>
+      <button type="button" class="ai-chip" data-ai-prompt="Explain this page." data-i18n="aiChip3">Explain this page.</button>
+      <button type="button" class="ai-chip" data-ai-prompt="What is a waiting list?" data-i18n="aiChip4">What is a waiting list?</button>
+      <button type="button" class="ai-chip" data-ai-prompt="What should I do after booking?" data-i18n="aiChip5">What should I do after booking?</button>
+      <button type="button" class="ai-chip" data-ai-prompt="I need help." data-i18n="aiChip6">I need help.</button>
+    </div>
+
+    <div id="aiMicPermissionBanner" class="ai-mic-banner" hidden>
+      <span data-i18n="aiMicPermissionText">Allow microphone access so you can speak your question. You can turn it off anytime.</span>
+      <div class="ai-mic-banner-actions">
+        <button type="button" class="ai-mini-btn primary" id="aiMicAllowBtn" data-i18n="aiMicAllow">Start Listening</button>
+        <button type="button" class="ai-mini-btn" id="aiMicCancelBtn" data-i18n="aiMicCancel">Not Now</button>
+      </div>
+    </div>
+
+    <form id="aiChatForm" class="ai-input-row">
+      <button
+        type="button"
+        id="aiMicBtn"
+        class="ai-mic-btn"
+        aria-label="Speak your question"
+        aria-pressed="false"
+        title="Speak or stop microphone"
+      >
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+          <path d="M5 10v1a7 7 0 0 0 14 0v-1"></path>
+          <line x1="12" y1="18" x2="12" y2="22"></line>
+        </svg>
+      </button>
+
+      <input
+        type="text"
+        id="aiTextInput"
+        class="ai-text-input"
+        placeholder="Ask me anything..."
+        data-i18n-placeholder="aiInputPlaceholder"
+        autocomplete="off"
+        maxlength="500"
+      />
+
+      <button type="submit" id="aiSendBtn" class="ai-send-btn" aria-label="Send message">
+        <span data-i18n="aiSendBtn">Send</span>
+      </button>
+    </form>
+
+    <p class="ai-privacy-note" data-i18n="aiPrivacyNote">
+      Private &amp; safe: Personal details are not sent to AI, and AI never confirms a booking without you.
+    </p>
+  </aside>
+
+  <script src="script.js"></script>
+</body>
+</html>
