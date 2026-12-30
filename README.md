@@ -1,83 +1,142 @@
-# RailSaathi
+RailSaathi 🚆
 
-**Technology that understands you.**
+A little help can make every journey easier.
 
-Most train-booking apps assume everyone is comfortable with tiny text, crowded menus, and fast taps. For a lot of older adults (60+), that makes something simple feel stressful.
+RailSaathi is an elderly-friendly train booking assistance platform that aims to make train travel simpler, more comfortable, and less confusing for senior citizens.
 
-**RailSaathi** is my attempt to make it feel calmer — more like talking to a patient, helpful travel companion than fighting a complicated app. I built it as a working prototype for **The Bigger Journey (TBJ), Mission 2028 – Round 1**, now upgraded with a secure **Google Gemini AI** backend using Python Flask.
+The idea came from a simple thought: why should booking a train ticket be difficult for someone just because they aren't comfortable with technology?
 
-> **Heads up:** This is a demo prototype with local sample train data. It doesn't connect to live Indian Railways availability, live tracking, platform updates, take payments, or book real tickets.
+Many elderly people depend on their children, relatives, or other people to book tickets and understand travel information. We want to change that.
 
----
+With RailSaathi, we're trying to make technology feel a little more human.
 
-## How it works (just 3 screens + AI companion)
+Our goal isn't just to help someone book a ticket. It's to help them feel confident enough to manage their journey independently.
 
-I kept the booking flow strictly to three screens so nobody gets lost:
+What makes RailSaathi different?
 
-1. **Welcome & Search**  
-   A warm greeting, a big **"Speak Your Journey"** mic button (plus smaller mics next to each station box), **From** and **To** fields with a dropdown arrow that always shows every city, a **Swap** button, quick-tap popular routes, and easy **Today / Tomorrow / Day After** date buttons.
+We are working on combining accessibility with AI to create a more helpful travel experience.
 
-2. **Choose a Train**  
-   At most **3 sample trains** at a time — no endless scrolling. One comfortable option is marked **Recommended for You**, and each card has a **Hear Details** button if you'd rather listen than read.
+Features
 
-3. **Confirm, Demo Ticket & Your Journey Buddy**  
-   Type or speak the passenger's name, pick the number of travellers (`−` / `+`), and tap **Confirm My Ticket**. Before confirming, RailSaathi reads the details aloud so you can double-check calmly. Once confirmed, it generates a printable **demo prototype ticket** (`RS-2026-XXXXX`) saved in `localStorage` and loads **Your Journey Buddy** — a calm, personalised preparation guide with a checkable checklist and audio readout.
+1. AI Travel Assistant
 
----
+Powered by Google's Gemini API, RailSaathi AI acts as a personal travel companion. Users can ask questions naturally and receive simple, understandable answers.
 
-## RailSaathi AI – Your Personal Travel Companion
+2. Voice Assistance
 
-- **Floating AI chat button** available on every screen, with rounded high-contrast chat bubbles, loading dots, suggested questions, **Read Aloud** on every reply, **Stop** speech button, and **Clear Conversation**.
-- **Voice-first, never forced:** Asks permission before starting the microphone, shows a clear listening state, lets you stop anytime, and always works with typing too.
-- **English, Hindi & Assamese:** Choose your AI reply/voice language inside the chat panel (`en`, `hi`, `as` where supported by your browser).
-- **Safe booking assistance:** Understands stations, dates, and preferences, then shows a one-tap permission button before updating the form or selecting a demo train. It never invents trains or confirms a booking without you.
-- **Your Journey Buddy:** After a demo booking is confirmed, generates a simple preparation guide (before leaving home, documents, station guidance, senior comfort tips, and a checklist) without sending personal info like passenger name to Gemini.
-- **Privacy & security:** Your `GEMINI_API_KEY` stays strictly on the Flask server inside `.env` — never in frontend JavaScript. The backend includes input validation, rate limiting, timeouts, and never stores conversations.
+Not everyone is comfortable typing on a screen. Users can speak their questions and listen to responses wherever browser voice support is available.
 
----
+3. Simple Train Search
 
-## Files in this project
+Users can enter their departure station, destination, and travel date through an easy-to-understand interface.
 
-- `index.html` — the 3-screen layout, Journey Buddy section, and RailSaathi AI chat panel
-- `style.css` — warm cream, navy, teal, and soft orange design system + print styles
-- `script.js` — voice input/output, city dropdowns, sample trains, No Fear Mode, AI chat & Journey Buddy UI
-- `app.py` — Flask server using the official `google-genai` SDK (`/api/health`, `/api/chat`, `/api/journey-buddy`)
-- `requirements.txt` — Python dependencies (`flask`, `google-genai`, `python-dotenv`)
-- `.env.example` — template for your environment variables (copy to `.env`)
+4. Elderly-Friendly Design
 
----
+Large text, clear buttons, readable information, and straightforward navigation help make the website easier to use.
 
-## Getting a Gemini API key
+5. Multilingual Support
 
-1. Go to [Google AI Studio](https://aistudio.google.com/apikey) and sign in with your Google account.
-2. Click **Create API key** and copy the key.
-3. In the `RailSaathi` folder, make a copy of `.env.example` and name it `.env`.
-4. Paste your key inside `.env`:
-   ```env
-   GEMINI_API_KEY=your_actual_key_here
-   GEMINI_MODEL=gemini-3.5-flash-lite
-   ```
-5. Keep `.env` private — it is already listed in `.gitignore`.
+We aim to make RailSaathi accessible to people who prefer English, Hindi, or Assamese.
 
----
+6. Journey Buddy
 
-## Running it locally
+After a demo booking, users can get a simple journey preparation guide with useful reminders and travel instructions.
 
-1. Install the Python dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. Start the Flask server:
-   ```bash
-   python app.py
-   ```
-3. Open **http://localhost:5000** in **Chrome** or **Edge** (best Web Speech API support).
+7. Digital Ticket Generation
 
-> Even without a Gemini API key, the entire 3-screen demo booking flow, No Fear Mode, voice search, and fallback Helper Mode + Journey Buddy checklist still work.
+The backend can generate a digital demo ticket with a unique booking reference and QR code.
 
----
+8. Automatic SMS Confirmation
 
-## Deploying
+Once a demo booking is confirmed, the system can automatically prepare an SMS notification for the entered mobile number. SMS simulation is available during development, with real SMS integration planned.
 
-- **Frontend-only static preview:** You can still drop `index.html`, `style.css`, and `script.js` on GitHub Pages or Netlify Drop (the app will run in offline Helper Mode without the Flask backend).
-- **Full AI version:** Deploy the Flask app (`app.py` + `requirements.txt` + static files) to a Python host such as **Render**, **Railway**, or **PythonAnywhere**, and set `GEMINI_API_KEY` as a secret environment variable in the host's dashboard.
+9. Booking History
+
+Users can retrieve their previous demo bookings instead of entering the same information repeatedly.
+
+10. Family Assistance
+
+We are exploring a way for elderly passengers to share journey information with trusted family members, with their permission.
+
+How it works
+
+We want the booking process to feel as simple as having a conversation.
+
+Open RailSaathi.
+
+Enter your departure and destination.
+
+Select your travel date.
+
+Explore the available demo trains.
+
+Choose a train.
+
+Enter passenger details.
+
+Review the information.
+
+Confirm the demo booking.
+
+Receive a booking reference and view the demo ticket.
+
+Explore your personalised Journey Buddy guide.
+
+Users can also ask RailSaathi AI for help whenever they feel confused.
+
+Technology Stack
+
+
+The technologies used in RailSaathi:
+
+| Technology | Purpose |
+|:---|:---|
+| HTML | Website structure |
+| CSS | Styling and responsive design |
+| JavaScript | Frontend functionality |
+| Python | Backend development |
+| Flask | Backend framework |
+| Google Gemini API | AI-powered assistance |
+| SQLite | Booking and preference storage |
+| Web Speech API | Voice input and speech output |
+| PDF Generation | Downloadable demo tickets |
+
+Current Development Status
+
+RailSaathi is being developed as a working prototype.
+
+We are focusing on making the core experience functional rather than adding features just for the sake of it.
+
+Some features may be under development, and integrations such as real SMS delivery or live railway information may require additional services.
+
+Please note: RailSaathi currently uses demo train and booking information. It is not connected to the official Indian Railways reservation system and does not issue actual railway tickets. QR codes and booking references generated by the prototype are for demonstration purposes only.
+
+What We Want to Work on Next
+
+There is still a lot we would love to improve.
+
+Some of our future goals include:
+
+Making conversations with RailSaathi AI more natural.
+
+Improving Assamese and Hindi voice interaction.
+
+Making the website even easier for people with limited digital experience.
+
+Introducing better journey guidance.
+
+Testing with more elderly users.
+
+Learning from their feedback and improving the experience.
+
+Exploring reliable real-time railway data integration.
+
+Why We Are Building This
+
+We believe technology should be accessible to everyone, regardless of age or technical knowledge.
+
+A website might look beautiful, have impressive animations, and use the latest AI models. But if an elderly person cannot understand how to use it, then we haven't really solved the problem.
+
+That's the thinking behind RailSaathi.
+
+We are still learning, experimenting, making mistakes, and improving. Every bit of feedback helps us move closer to what we want to build.
